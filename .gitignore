@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.pem
+lake/
+models/
+stream/
+checkpoints/
+
+# Gói Starter gốc và bản giải nén trùng: không đưa lên repo
+*.zip
+ADM_Local_Spark_Starter/
+
+# JSON do script ghi trực tiếp vào reports/; bản sao nộp bài nằm trong reports/labN/
+reports/*.json
+
+# Log Spark và file tạm của hệ điều hành
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+Thumbs.db
+.DS_Store
