@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>ADM Lab 02 — B26CHHT030</title><style>
+@page { size: A4; margin: 17mm 18mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI"; color: #777; } }
+body { font: 10.4pt/1.42 Cambria, Georgia, serif; color: #191919; margin: 0; }
+h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 8pt; } h2 { font-size: 14pt; margin: 14pt 0 5pt; break-after: avoid; }
+h3 { font-size: 11.4pt; margin: 10pt 0 3pt; break-after: avoid; } p { margin: 4pt 0; } ul, ol { margin: 3pt 0 5pt; padding-left: 17pt; } li { margin: 1.5pt 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9.3pt; line-height: 1.3; margin: 2pt 0 5pt; } tr { break-inside: avoid; } thead { display: table-header-group; }
+th { text-align: left; background: #f2f2f2; font-weight: 600; } th, td { border: .6pt solid #d5d5d5; padding: 2.6pt 5pt; vertical-align: top; }
+.num td:not(:first-child), .num th:not(:first-child) { text-align: right; }
+.cap { margin: 7pt 0 2pt; break-after: avoid; } figure { margin: 7pt 0; text-align: center; break-inside: avoid; } figcaption { font-size: 9.4pt; text-align: left; margin-top: 3pt; }
+pre { font: 8.1pt/1.36 Consolas, monospace; background: #f6f6f5; padding: 5pt 7pt; margin: 4pt 0; white-space: pre-wrap; break-inside: avoid; border-radius: 3pt; }
+code { font: 8.9pt Consolas, monospace; } .ok { color: #006b12; font-weight: 600; } mark { background: #fff0a8; } .pb { break-before: page; }
+</style></head><body>
+<h1>ADM Lab 02 — Thu thập, lưu trữ và streaming local</h1>
+<h2>1. Thông tin sinh viên và mục tiêu</h2>
+<table><tbody><tr><td>Họ và tên</td><td>Nguyễn Thùy Giang</td><td>Mã học viên</td><td>B26CHHT030</td></tr>
+<tr><td>Học phần</td><td>Khai phá dữ liệu nâng cao (ADM 2026)</td><td>Ngày thực hiện</td><td>25/12/2026</td></tr></tbody></table>
+<ul><li>Nạp <code>hour.csv</code> vào Bronze Parquet phân vùng theo năm, tháng và chứng minh dữ liệu không đổi.</li>
+<li>Truy vấn bằng Spark SQL, chỉ ra lợi ích của partition pruning bằng số file thực đọc.</li>
+<li>Chạy Structured Streaming từ thư mục JSON, giải thích micro-batch và checkpoint.</li>
+<li>Phân biệt dữ liệu lớn thật với dữ liệu nhân bản.</li></ul>
+
+<h2>2. Môi trường, đầu vào và nguồn dữ liệu</h2>
+<p class="cap tcap"><b>Bảng 1.</b> Môi trường chạy</p><table class=""><thead><tr><th>Thành phần</th><th>Giá trị</th></tr></thead><tbody><tr><td>Máy</td><td>Windows 10 Pro 64-bit, Intel Core i5-12400 (6 nhân, 12 luồng), RAM 31,8 GB</td></tr><tr><td>Phần mềm</td><td>Python 3.11.16, OpenJDK Temurin 17.0.16, PySpark 3.5.10, matplotlib 3.9.4</td></tr><tr><td>Cấu hình Spark</td><td><code>local[2]</code>, shuffle partitions = 4, driver memory = 2 GB</td></tr><tr><td>Đầu vào</td><td><code>data/raw/hour.csv</code>: 17.544 dòng × 17 cột, 1.260.317 byte, theo giờ từ 01/01/2011 đến 31/12/2012</td></tr></tbody></table>
+<p><b>Dữ liệu là mô phỏng, không phải dữ liệu thật.</b> File do <code>generate_data.py</code> của gói Starter tạo (seed 2026), giữ nguyên từ Lab 01. Gói Starter không kèm file giấy phép riêng. Tên và ý nghĩa cột theo bộ UCI Bike Sharing của Fanaee-T (2013), giấy phép CC BY 4.0 [1]. Bộ UCI thật có 17.379 dòng và không được dùng trong bài này.</p>
+
+<h2>3. Quy trình và mã trọng tâm</h2>
+<p><b>Batch:</b> <code>hour.csv</code> → suy ra schema, thêm <code>event_ts</code> → <code>lake/bronze</code> → Spark SQL. <b>Streaming:</b> 120 dòng đầu được phát thành 4 file JSON vào <code>stream/inbox</code> → <code>readStream</code> → <code>lake/stream_bronze</code>, tiến độ ghi ở <code>stream/checkpoint</code>.</p>
+<pre>.\.venv\Scripts\python.exe scripts\lab2_batch.py          # --copies 15: yêu cầu 5.3 của đề
+.\.venv\Scripts\python.exe scripts\lab2_query.py
+.\.venv\Scripts\python.exe scripts\lab2_stream.py         # --max-files 2 [--backlog]: yêu cầu 5.1
+.\.venv\Scripts\python.exe scripts\lab2_restart.py</pre>
+<p>Trích <code>lab2_batch.py</code>: đọc CSV, ghi Parquet phân vùng, đối soát số dòng và nội dung, nhân bản.</p>
+<pre>df = spark.read.option('header', True).option('inferSchema', True).csv(str(source))
+df = df.withColumn('event_ts', F.to_timestamp(...))                      # dteday + hr
+df.repartition(2).write.mode('overwrite').partitionBy('yr','mnth').parquet(str(bronze))
+confirm = spark.read.parquet(str(bronze)).count()                        # so với df.count()
+content_diff = df.exceptAll(same_order).count() + same_order.exceptAll(df).count()
+scaled = df.crossJoin(spark.range(0, copies).toDF('replica'))            # chỉ nhân bản</pre>
+<p><code>partitionBy('yr','mnth')</code> tách dữ liệu thành thư mục <code>yr=…/mnth=…</code>; giá trị hai cột nằm ở tên thư mục, không lưu trong file. Truy vấn có điều kiện trên hai cột này bỏ qua được cả thư mục mà không cần mở file.</p>
+<p>Trích <code>stream_helpers.py</code>: nguồn file bắt buộc khai báo schema; checkpoint gắn với đầu ra.</p>
+<pre>stream = spark.readStream.schema(EVENT_SCHEMA).option('maxFilesPerTrigger', max_files).json(str(inbox))
+query = (stream.writeStream.format('parquet').option('path', str(outbox))
+         .option('checkpointLocation', str(checkpoint)).trigger(processingTime=trigger).start())</pre>
+
+<h2>4. Kết quả</h2>
+<h3>4.1. Batch ingestion và phân vùng</h3>
+<p class="cap tcap"><b>Bảng 2.</b> Đối soát batch (đơn vị: dòng, trừ khi ghi khác)</p><table class=""><thead><tr><th>Kiểm chứng</th><th>Kỳ vọng</th><th>Thực tế</th><th>Kết quả</th></tr></thead><tbody><tr><td>source_rows = bronze_rows</td><td>17.544</td><td>17.544 = 17.544</td><td><span class="ok">Đạt</span></td></tr><tr><td>scale_demo_rows = 10 × source_rows</td><td>175.440</td><td>175.440</td><td><span class="ok">Đạt</span></td></tr><tr><td>Số dòng khác nhau giữa CSV và Bronze (<code>exceptAll</code> hai chiều)</td><td>0</td><td>0</td><td><span class="ok">Đạt</span></td></tr><tr><td>Schema suy ra = schema cố định 17 cột</td><td>Trùng</td><td>Trùng</td><td><span class="ok">Đạt</span></td></tr><tr><td>Dung lượng CSV → Bronze (MB)</td><td>—</td><td>1,26 → 1,07 (48 file)</td><td>—</td></tr></tbody></table>
+<p>Số dòng bằng nhau vẫn có thể che giá trị bị sai, nên bài so thêm toàn bộ nội dung hai chiều và không có dòng nào lệch. Schema và lệnh nạp ở Hình 1 (phụ lục).</p>
+<figure><img src="figures/hinh2_cay_bronze.png" style="width:62%"><figcaption><b>Hình 2.</b> Cây <code>lake/bronze</code>: 2 năm × 12 tháng = 24 thư mục, mỗi thư mục 2 file Parquet do <code>repartition(2)</code>. Trung bình mỗi file chỉ khoảng 22 KB, nên cách chia này để học partition; với dữ liệu nhỏ như vậy nó tạo nhiều file vụn.</figcaption></figure>
+
+<h3>4.2. Spark SQL và partition pruning</h3>
+<pre>SELECT hr, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt
+FROM bike_bronze GROUP BY hr ORDER BY avg_cnt DESC, hr;
+SELECT weathersit, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt
+FROM bike_bronze GROUP BY weathersit ORDER BY avg_cnt DESC, weathersit;</pre>
+<figure><img src="figures/hinh3_avg_cnt_theo_gio.png" style="width:92%"><figcaption><b>Hình 3.</b> AVG(cnt) theo giờ, đơn vị lượt thuê/giờ, mỗi giờ 731 quan sát. Giờ 17 cao nhất (250,81), giờ 1 thấp nhất (71,76).</figcaption></figure>
+<p class="cap tcap"><b>Bảng 3.</b> AVG(cnt) theo nhóm (lượt thuê/giờ)</p><table class="num"><thead><tr><th>Nhóm</th><th>Số dòng</th><th>AVG(cnt)</th></tr></thead><tbody><tr><td>hr = 17</td><td>731</td><td>250,81</td></tr><tr><td>hr = 18</td><td>731</td><td>231,35</td></tr><tr><td>hr = 7</td><td>731</td><td>230,27</td></tr><tr><td>hr = 8</td><td>731</td><td>229,42</td></tr><tr><td>weathersit = 1</td><td>11.431</td><td>152,37</td></tr><tr><td>weathersit = 2</td><td>4.680</td><td>130,23</td></tr><tr><td>weathersit = 3</td><td>1.433</td><td>111,08</td></tr></tbody></table>
+<p>Nhóm cao nhất là <b>hr = 17</b> và <b>weathersit = 1</b>. Riêng ngày làm việc, giờ 18 (258,98) và giờ 17 (258,39) gần bằng nhau; giờ 17 dẫn đầu chung vì <code>generate_data.py</code> còn cộng thêm nhu cầu giải trí cho khung 10–17 giờ ngày nghỉ. Kết quả này phản ánh công thức sinh dữ liệu, không phải hành vi người thuê xe thật.</p>
+<p class="cap tcap"><b>Bảng 4.</b> Cùng lấy tháng 1/2011 (744 dòng), lọc theo hai cách</p><table class="num"><thead><tr><th>Điều kiện lọc</th><th>Số file đọc</th><th>Số byte đọc</th></tr></thead><tbody><tr><td><code>yr = 0 AND mnth = 1</code> (cột phân vùng)</td><td>2 / 48</td><td>45.008</td></tr><tr><td><code>dteday BETWEEN 2011-01-01 AND 2011-01-31</code></td><td>48 / 48</td><td>1.069.441</td></tr></tbody></table>
+<p>Kế hoạch vật lý có dòng <code>PartitionFilters: [… (yr = 0), (mnth = 1)]</code> (Hình 4, phụ lục). Nhờ đó Spark chỉ mở 2 file, bằng 4,2% số byte so với cách lọc theo cột thường.</p>
+
+<h3>4.3. Streaming và checkpoint</h3>
+<figure><img src="figures/hinh5_streaming.png" style="width:88%"><figcaption><b>Hình 5.</b> Chạy <code>lab2_stream.py</code>: 4 file × 30 event, mỗi micro-batch nhận 1 file, tổng <b>120/120 event</b>; bên dưới là 4 file JSON trong inbox và thư mục checkpoint. Batch 0 lâu nhất vì gồm thời gian khởi động Spark.</figcaption></figure>
+<p class="cap tcap"><b>Bảng 5.</b> Dừng luồng sau 2 file rồi chạy lại (<code>lab2_restart.py</code>, đơn vị: event)</p><table class="num"><thead><tr><th>Lần chạy</th><th>Batch</th><th>Event đọc trong lần này</th><th>Dòng ở đầu ra</th><th>event_id khác nhau</th></tr></thead><tbody><tr><td>Lần 1: 2 file đầu</td><td>0, 1</td><td>60</td><td>60</td><td>60</td></tr><tr><td>Lần 2: thêm 2 file, cùng checkpoint</td><td>2, 3</td><td>60</td><td>120</td><td>120</td></tr><tr><td>Đối chứng: checkpoint mới, đầu ra mới</td><td>0, 1, 2, 3</td><td>120</td><td>120</td><td>120</td></tr></tbody></table>
+<p><b>Checkpoint giúp gì khi restart?</b> Nó lưu file đã nhận (<code>sources</code>), kế hoạch từng batch (<code>offsets</code>) và batch đã xong (<code>commits</code>). Lần 2 vì vậy tiếp tục từ batch 2, chỉ đọc 60 event mới và không trùng dòng nào. Mất checkpoint thì luồng coi như chạy mới và đọc lại cả 120 event (Hình 7, phụ lục).</p>
+<p class="cap tcap"><b>Bảng 6.</b> Khác biệt giữa batch và streaming trong bài</p><table class=""><thead><tr><th></th><th>Batch (<code>lab2_batch.py</code>)</th><th>Streaming (<code>lab2_stream.py</code>)</th></tr></thead><tbody><tr><td>Dữ liệu vào</td><td>Hữu hạn, có đủ từ đầu</td><td>Đến dần, không biết khi nào hết</td></tr><tr><td>Cách chạy</td><td>Một lần rồi kết thúc</td><td>Truy vấn sống liên tục, chia thành micro-batch</td></tr><tr><td>Schema</td><td>Có thể suy ra từ file</td><td>Phải khai báo trước</td></tr><tr><td>Khi lỗi, chạy lại</td><td>Đọc lại toàn bộ và ghi đè</td><td>Tiếp tục từ checkpoint</td></tr><tr><td>Kết quả</td><td>Chỉ có khi xong toàn bộ</td><td>Có sau từng micro-batch</td></tr></tbody></table>
+
+<h2>5. Thay đổi cá nhân, lỗi và cách xử lý</h2>
+<h3>5.1. maxFilesPerTrigger từ 1 thành 2</h3>
+<p><b>Dự đoán:</b> đây là giới hạn trên, không phải số file cố định. Producer phát 2,5 giây/file còn trigger chạy mỗi 2 giây, nên thường vẫn 1 file/trigger; muốn thấy 2 file phải có file tồn đọng.</p>
+<p class="cap tcap"><b>Bảng 7.</b> Số file mỗi micro-batch</p><table class="num"><thead><tr><th>Kịch bản</th><th>Số micro-batch</th><th>File mỗi batch</th><th>Event nhận</th></tr></thead><tbody><tr><td>maxFiles = 1, phát 2,5 giây/file</td><td>4</td><td>1, 1, 1, 1</td><td>120</td></tr><tr><td>maxFiles = 2, phát 2,5 giây/file</td><td>4</td><td>1, 1, 1, 1</td><td>120</td></tr><tr><td>maxFiles = 2, phát sẵn cả 4 file</td><td>2</td><td>2, 2</td><td>120</td></tr></tbody></table>
+<p>Kết quả khớp dự đoán (Hình 6, phụ lục). Tham số này chỉ có tác dụng khi nguồn đến nhanh hơn tốc độ xử lý, và dùng để giữ mỗi batch không quá lớn.</p>
+<h3>5.2. Nhân bản 10× thành 15×</h3>
+<p class="cap tcap"><b>Bảng 8.</b> Dung lượng <code>scale_demo</code></p><table class="num"><thead><tr><th>Bản sao</th><th>Số dòng</th><th>Parquet (MB)</th><th>Byte/dòng</th></tr></thead><tbody><tr><td>10×</td><td>175.440</td><td>5,35</td><td>30,5</td></tr><tr><td>15×</td><td>263.160</td><td>7,71</td><td>29,3</td></tr></tbody></table>
+<p>Số dòng tăng 50% nhưng dung lượng chỉ tăng 44% vì Parquet nén tốt giá trị lặp lại. Bản sao không thêm quan sát mới, và <code>local[2]</code> không có mạng hay nhiều máy, nên số liệu này <b>không đủ để đánh giá hiệu năng Spark cluster thật</b> và không phải “Big Data thật”.</p>
+<h3>5.3. Nhật ký lỗi</h3>
+<p class="cap tcap"><b>Bảng 9.</b> Lỗi, cảnh báo và cách xử lý</p><table class=""><thead><tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody><tr><td><code>FileNotFoundException: HADOOP_HOME … unset</code> khi ghi Parquet; <code>UnsatisfiedLinkError: NativeIO$Windows.access0</code> khi liệt kê thư mục</td><td>Hadoop trên Windows gọi <code>winutils.exe</code> và <code>hadoop.dll</code> để đặt, kiểm tra quyền file; máy không có</td><td>Không tải winutils. Viết <code>NoWinutilsFileSystem.java</code> bỏ bước quyền file, biên dịch bằng JDK 17, khai báo trong <code>common.py</code>. Cả ba script mẫu chạy được; dòng WARN winutils vẫn còn nhưng không ảnh hưởng</td></tr><tr><td><code>StructType has no attribute fromDDL</code></td><td>Hàm chỉ có từ PySpark 4</td><td>Khai báo schema bằng chuỗi DDL và danh sách kiểu</td></tr><tr><td><code>UnicodeEncodeError</code> khi chuyển output vào file</td><td>Windows dùng bảng mã cp1252</td><td>Đặt stdout về UTF-8 trong <code>common.py</code></td></tr><tr><td>Script treo, báo <code>spark-class-launcher-output-….txt … being used by another process</code></td><td>Hai script Spark khởi động cùng một giây dùng trùng tên file tạm</td><td>Chạy lần lượt từng script, hoặc cách nhau vài giây</td></tr><tr><td>WARN <code>Current batch is falling behind</code></td><td>Batch 0 gồm khởi động, lâu hơn trigger 2 giây</td><td>Không phải lỗi; các batch sau dưới 0,5 giây</td></tr><tr><td>WARN <code>Could not find HeartbeatReceiver</code> (không phải lần nào cũng có)</td><td>Heartbeat gửi đúng lúc <code>spark.stop()</code></td><td>Xuất hiện sau khi đã có kết quả, dữ liệu vẫn đủ 120; log ở <code>evidence/canh_bao_heartbeat.txt</code></td></tr></tbody></table>
+
+<h2 class="pb">6. Mở rộng</h2>
+<h3>E1. Thí nghiệm micro-batch: 4 × 30 và 6 × 20</h3>
+<p>Hai kịch bản dùng cùng 120 event, cùng tốc độ 20 event/giây, cùng <code>maxFilesPerTrigger = 1</code>, xử lý ngay khi có file, mỗi lần chạy có thư mục và checkpoint riêng. Một lượt khởi động bị bỏ, sau đó đo 3 vòng, đảo thứ tự giữa các vòng.</p>
+<p class="cap tcap"><b>Bảng 10.</b> Kết quả E1 (trung vị của 3 vòng)</p><table class="num"><thead><tr><th>Chỉ tiêu</th><th>4 × 30</th><th>6 × 20</th></tr></thead><tbody><tr><td>Event mỗi batch</td><td>30</td><td>20</td></tr><tr><td>Khoảng cách giữa hai file (giây)</td><td>1,5</td><td>1,0</td></tr><tr><td>Từ lúc phát file đến khi xử lý xong (ms); nhỏ nhất–lớn nhất</td><td>146,0 (117–215)</td><td>123,5 (97–184)</td></tr><tr><td>Event chờ gom trong file, trung bình (ms, tính theo công thức)</td><td>725</td><td>475</td></tr><tr><td>Tổng thời gian xử lý 120 event (ms)</td><td>586</td><td>766</td></tr><tr><td>Từ lúc bắt đầu luồng đến khi xong (giây)</td><td>6,14</td><td>6,14</td></tr></tbody></table>
+<figure><img src="figures/hinh9_e1_bieu_do.png" style="width:80%"><figcaption><b>Hình 9.</b> Độ trễ trung bình của một event và tổng thời gian xử lý (ms). Phần chờ gom là giá trị tính: (n − 1) / 2 / tốc độ phát.</figcaption></figure>
+<p>Thời gian Spark xử lý một file của hai kịch bản chồng lấn nhau, nên không kết luận được bên nào nhanh hơn. Độ trễ của event giảm chủ yếu do file nhỏ đóng sớm hơn. Đổi lại, 6 batch tốn tổng thời gian xử lý nhiều hơn 4 batch ở 3/3 vòng, vì mỗi batch đều phải liệt kê file, lập kế hoạch và ghi checkpoint. Tổng thời gian luồng gần bằng nhau vì do tốc độ phát quyết định.</p>
+<h3>E2. Quy mô và lưu trữ: 1×, 5×, 10×</h3>
+<pre>SELECT hr, COUNT(*) AS n, AVG(cnt) AS avg_cnt, STDDEV(cnt) AS sd_cnt, AVG(temp) AS avg_temp FROM x&lt;scale> GROUP BY hr ORDER BY hr</pre>
+<p class="cap tcap"><b>Bảng 11.</b> Kết quả E2 (cùng truy vấn, 4 file mỗi mức, đo 3 lần sau khi khởi động)</p><table class="num"><thead><tr><th>Mức</th><th>Số dòng</th><th>Parquet (MB)</th><th>3 lần đo (ms)</th><th>Trung vị (ms)</th><th>AVG(cnt) giờ 17</th><th>Sai số chuẩn tính máy móc</th></tr></thead><tbody><tr><td>1×</td><td>17.544</td><td>0,82</td><td>186; 164; 148</td><td>164</td><td>250,81</td><td>1,52</td></tr><tr><td>5×</td><td>87.720</td><td>2,98</td><td>190; 142; 166</td><td>166</td><td>250,81</td><td>0,68</td></tr><tr><td>10×</td><td>175.440</td><td>5,20</td><td>188; 166; 184</td><td>184</td><td>250,81</td><td>0,48</td></tr></tbody></table>
+<figure><img src="figures/hinh10_e2_bieu_do.png" style="width:68%"><figcaption><b>Hình 10.</b> Dung lượng (MB) và thời gian truy vấn (ms). Chấm xanh là từng lần đo, vạch cam là trung vị.</figcaption></figure>
+<p>Số dòng tăng 10 lần thì dung lượng tăng 6,3 lần. Thời gian giữa ba mức chồng lấn nhau: dữ liệu còn quá nhỏ nên chi phí cố định của Spark chiếm phần lớn, chưa thể rút ra quy luật mở rộng. AVG(cnt) không đổi, trong khi sai số chuẩn tính theo công thức giảm từ 1,52 còn 0,48. Mức giảm này là giả, vì bản sao không phải mẫu độc lập.</p>
+
+<h2>7. Kết luận, tài liệu tham khảo và khai báo</h2>
+<p>Bronze giữ nguyên 17.544 dòng của CSV, partition pruning giảm số file đọc từ 48 xuống 2, và luồng nhận đủ 120/120 event, kể cả khi dừng giữa chừng rồi chạy tiếp từ checkpoint.</p>
+<p><b>Hạn chế:</b> dữ liệu mô phỏng; nguồn file không phải Kafka; mọi phép đo trên một máy với <code>local[2]</code>, chỉ lặp 3 lần; lớp Java thay thế bỏ qua quyền file nên chỉ phù hợp máy cá nhân.</p>
+<h3>Tài liệu tham khảo</h3>
+<ol><li>Fanaee-T, H. (2013). <i>Bike Sharing</i> [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894. CC BY 4.0.</li>
+<li>Apache Spark 3.5.10, Structured Streaming Programming Guide. https://spark.apache.org/docs/3.5.10/structured-streaming-programming-guide.html</li>
+<li>Hướng dẫn Lab 02 và gói <code>ADM_Local_Spark_Starter.zip</code>, học phần Khai phá dữ liệu nâng cao, 2026.</li></ol>
+<h3>Nguồn mã và khai báo AI</h3>
+<p class="cap tcap"><b>Bảng 12.</b> Nguồn gốc từng phần</p><table class=""><thead><tr><th>Phần</th><th>Nguồn</th></tr></thead><tbody><tr><td><code>generate_data.py</code>, <code>hour.csv</code>; bản gốc của <code>common.py</code>, <code>lab2_batch.py</code>, <code>lab2_query.py</code>, <code>lab2_stream.py</code></td><td>Có sẵn trong gói Starter</td></tr><tr><td><code>NoWinutilsFileSystem.java</code>, <code>stream_helpers.py</code>, <code>lab2_restart.py</code>, <code>lab2_e1_microbatch.py</code>, <code>lab2_e2_scale.py</code>, <code>lab2_charts.py</code>; phần sửa trong bốn file Starter ở trên</td><td>AI viết (Claude, Anthropic) theo yêu cầu của đề</td></tr><tr><td>Chạy lệnh, chụp ảnh terminal, thu số liệu, soạn bản nháp báo cáo</td><td>AI thực hiện (Claude, Anthropic)</td></tr><tr><td>Chọn nguồn dữ liệu, duyệt hướng làm, rà soát mã và báo cáo trước khi nộp</td><td>Sinh viên</td></tr></tbody></table>
+<p class="cap tcap"><b>Bảng 13.</b> Thông tin nộp bài</p><table class=""><thead><tr><th>Mục</th><th>Giá trị</th></tr></thead><tbody><tr><td>Repository</td><td>https://github.com/imgiang/DataMining</td></tr><tr><td>Tag</td><td><code>lab02</code></td></tr><tr><td>Commit</td><td><code>91b566645475ec488b8dab84920b3a400911f66c</code></td></tr><tr><td>JSON gốc</td><td><code>reports/lab2/*.json</code> (9 file)</td></tr></tbody></table>
+
+<h2 class="pb">Phụ lục. Ảnh chụp terminal</h2>
+<p>Ảnh chụp cửa sổ PowerShell thật. <code>Start-Sleep 2</code> chỉ để chờ Spark in hết thông báo tắt. Toàn bộ chữ của từng cửa sổ nằm trong <code>reports/lab2/evidence/</code>.</p>
+<figure><img src="figures/hinh1_nap_csv.png" style="width:92%"><figcaption><b>Hình 1.</b> 4 dòng đầu của CSV, schema 17 cột do Spark suy ra và kết quả nạp: source_rows = bronze_rows = 17.544.</figcaption></figure>
+<figure><img src="figures/hinh4_truy_van.png" style="width:94%"><figcaption><b>Hình 4.</b> Truy vấn theo weathersit, kế hoạch vật lý với <code>PartitionFilters</code> và số file thực đọc (2 so với 48).</figcaption></figure>
+<figure><img src="figures/hinh6_max_files_2.png" style="width:88%"><figcaption><b>Hình 6.</b> maxFilesPerTrigger = 2: giữ nhịp phát thì mỗi batch 1 file; phát sẵn 4 file thì mỗi batch 2 file, 60 event.</figcaption></figure>
+<figure><img src="figures/hinh7_checkpoint_restart.png" style="width:88%"><figcaption><b>Hình 7.</b> Chạy lại cùng checkpoint tiếp tục từ batch 2; checkpoint mới đọc lại từ batch 0.</figcaption></figure>
+<figure><img src="figures/hinh8_nhan_ban_15x.png" style="width:88%"><figcaption><b>Hình 8.</b> Nhân bản 15×: 263.160 dòng, 7.707.986 byte.</figcaption></figure>
+<figure><img src="figures/hinh11_e1_terminal.png" style="width:88%"><figcaption><b>Hình 11.</b> Kết quả E1 và độ trễ từng batch (ms) của mỗi vòng.</figcaption></figure>
+<figure><img src="figures/hinh12_e2_terminal.png" style="width:88%"><figcaption><b>Hình 12.</b> Kết quả E2 cho ba mức 1×, 5×, 10×.</figcaption></figure>
+</body></html>
