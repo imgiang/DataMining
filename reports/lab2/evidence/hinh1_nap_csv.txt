@@ -1,0 +1,58 @@
+PS D:\GiangNT\DataMining> Get-Content .\data\raw\hour.csv -TotalCount 4
+instant,dteday,season,yr,mnth,hr,holiday,weekday,workingday,weathersit,temp,atemp,hum,windspeed,casual,registered,cnt
+1,2011-01-01,1,0,1,0,1,6,0,1,0.1348,0.1341,0.6445,0.2177,16,20,36
+2,2011-01-01,1,0,1,1,1,6,0,1,0.2868,0.296,0.4152,0.2312,5,7,12
+3,2011-01-01,1,0,1,2,1,6,0,2,0.1686,0.1552,0.5452,0.2213,11,13,24
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_batch.py; Start-Sleep 2
+26/12/25 15:45:58 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:45:58 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:45:59 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+root
+ |-- instant: integer (nullable = true)
+ |-- dteday: date (nullable = true)
+ |-- season: integer (nullable = true)
+ |-- yr: integer (nullable = true)
+ |-- mnth: integer (nullable = true)
+ |-- hr: integer (nullable = true)
+ |-- holiday: integer (nullable = true)
+ |-- weekday: integer (nullable = true)
+ |-- workingday: integer (nullable = true)
+ |-- weathersit: integer (nullable = true)
+ |-- temp: double (nullable = true)
+ |-- atemp: double (nullable = true)
+ |-- hum: double (nullable = true)
+ |-- windspeed: double (nullable = true)
+ |-- casual: integer (nullable = true)
+ |-- registered: integer (nullable = true)
+ |-- cnt: integer (nullable = true)
+
+{
+  "source_rows": 17544,
+  "bronze_rows": 17544,
+  "scale_demo_rows": 175440,
+  "scale_copies": 10,
+  "checks": {
+    "source_rows == bronze_rows": true,
+    "scale_demo_rows == 10 x source_rows": true,
+    "schema suy ra == schema cố định": true,
+    "nội dung Bronze == CSV (exceptAll hai chiều)": true
+  },
+  "csv_bytes": 1260317,
+  "bronze_files": 48,
+  "bronze_bytes": 1069441,
+  "scale_demo_files": 4,
+  "scale_demo_bytes": 5354476,
+  "bronze_partitions": [
+    "yr",
+    "mnth"
+  ],
+  "notice": "scale_demo chỉ là bản nhân bản 10x để luyện Spark"
+}
+SUCCESS: The process with PID 9880 (child process of PID 24248) has been terminated.
+SUCCESS: The process with PID 24248 (child process of PID 31696) has been terminated.
+SUCCESS: The process with PID 31696 (child process of PID 34764) has been terminated.
+PS D:\GiangNT\DataMining>

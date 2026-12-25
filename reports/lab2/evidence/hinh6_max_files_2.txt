@@ -1,0 +1,51 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_stream.py --max-files 2; Start-Sleep 2
+26/12/25 15:49:05 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:49:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:49:06 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/25 15:49:06 WARN Utils: Service 'SparkUI' could not bind on port 4041. Attempting port 4042.
+26/12/25 15:49:09 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+Đã phát batch 1/4: batch_00.json
+Đã phát batch 2/4: batch_01.json
+26/12/25 15:49:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 millisecond
+s, but spent 3514 milliseconds
+Đã phát batch 3/4: batch_02.json
+Đã phát batch 4/4: batch_03.json
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:49:09.604Z        1     30        3477  batch_00.json
+    1  2026-12-25T08:49:13.118Z        1     30         406  batch_01.json
+    2  2026-12-25T08:49:16.000Z        1     30         272  batch_02.json
+    3  2026-12-25T08:49:18.002Z        1     30         310  batch_03.json
+{"emitted_files": 4, "expected_events": 120, "received_events": 120, "engine": "Spark Structured Streaming file source",
+ "max_files_per_trigger": 2, "backlog": false, "events_per_file": [30, 30, 30, 30]}
+SUCCESS: The process with PID 6756 (child process of PID 25832) has been terminated.
+SUCCESS: The process with PID 25832 (child process of PID 17700) has been terminated.
+SUCCESS: The process with PID 17700 (child process of PID 22628) has been terminated.
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_stream.py --max-files 2 --backlog; Start-Sleep 2
+26/12/25 15:49:29 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:49:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+Đã phát batch 1/4: batch_00.json
+Đã phát batch 2/4: batch_01.json
+Đã phát batch 3/4: batch_02.json
+Đã phát batch 4/4: batch_03.json
+26/12/25 15:49:32 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:49:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 millisecond
+s, but spent 2303 milliseconds
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:49:32.717Z        2     60        2272  batch_00.json, batch_01.json
+    1  2026-12-25T08:49:35.021Z        2     60         227  batch_02.json, batch_03.json
+{"emitted_files": 4, "expected_events": 120, "received_events": 120, "engine": "Spark Structured Streaming file source",
+ "max_files_per_trigger": 2, "backlog": true, "events_per_file": [30, 30, 30, 30]}
+SUCCESS: The process with PID 24700 (child process of PID 38256) has been terminated.
+SUCCESS: The process with PID 38256 (child process of PID 10148) has been terminated.
+SUCCESS: The process with PID 10148 (child process of PID 40740) has been terminated.
+PS D:\GiangNT\DataMining>

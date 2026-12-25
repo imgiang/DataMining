@@ -1,0 +1,61 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_e1_microbatch.py; Start-Sleep 2
+26/12/25 15:46:39 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:46:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:46:42 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:46:49 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:46:55 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:47:02 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:47:08 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:47:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+26/12/25 15:47:21 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+{
+  "4x30": {
+    "files": 4,
+    "events_per_batch": [
+      30
+    ],
+    "emit_interval_s": 1.5,
+    "latency_ms_median": 146.0,
+    "latency_ms_min": 117,
+    "latency_ms_max": 215,
+    "trigger_ms_median": 139.5,
+    "total_processing_ms_median": 586,
+    "stream_start_to_done_s_median": 6.144,
+    "wait_in_file_ms_computed": 725
+  },
+  "6x20": {
+    "files": 6,
+    "events_per_batch": [
+      20
+    ],
+    "emit_interval_s": 1.0,
+    "latency_ms_median": 123.5,
+    "latency_ms_min": 97,
+    "latency_ms_max": 184,
+    "trigger_ms_median": 117.0,
+    "total_processing_ms_median": 766,
+    "stream_start_to_done_s_median": 6.144,
+    "wait_in_file_ms_computed": 475
+  }
+}
+4x30 lần 1 độ trễ từng batch (ms): [215, 153, 171, 131]
+4x30 lần 2 độ trễ từng batch (ms): [138, 145, 118, 117]
+4x30 lần 3 độ trễ từng batch (ms): [135, 172, 159, 147]
+6x20 lần 1 độ trễ từng batch (ms): [172, 166, 158, 132, 133, 155]
+6x20 lần 2 độ trễ từng batch (ms): [184, 110, 112, 125, 119, 142]
+6x20 lần 3 độ trễ từng batch (ms): [118, 111, 122, 113, 100, 97]
+SUCCESS: The process with PID 37240 (child process of PID 12344) has been terminated.
+SUCCESS: The process with PID 12344 (child process of PID 2632) has been terminated.
+SUCCESS: The process with PID 2632 (child process of PID 14380) has been terminated.
+PS D:\GiangNT\DataMining>

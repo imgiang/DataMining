@@ -1,0 +1,42 @@
+{
+  "source_rows": 17544,
+  "bronze_rows": 17544,
+  "scale_demo_rows": 175440,
+  "scale_copies": 10,
+  "checks": {
+    "source_rows == bronze_rows": true,
+    "scale_demo_rows == 10 x source_rows": true,
+    "schema suy ra == schema cố định": true,
+    "nội dung Bronze == CSV (exceptAll hai chiều)": true
+  },
+  "csv_bytes": 1260317,
+  "bronze_files": 48,
+  "bronze_bytes": 1069441,
+  "scale_demo_files": 4,
+  "scale_demo_bytes": 5354476,
+  "source_columns": [
+    "instant",
+    "dteday",
+    "season",
+    "yr",
+    "mnth",
+    "hr",
+    "holiday",
+    "weekday",
+    "workingday",
+    "weathersit",
+    "temp",
+    "atemp",
+    "hum",
+    "windspeed",
+    "casual",
+    "registered",
+    "cnt",
+    "event_ts"
+  ],
+  "bronze_partitions": [
+    "yr",
+    "mnth"
+  ],
+  "notice": "scale_demo chỉ là bản nhân bản 10x để luyện Spark"
+}

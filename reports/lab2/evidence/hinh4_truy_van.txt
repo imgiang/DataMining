@@ -1,0 +1,132 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_query.py; Start-Sleep 2
+26/12/25 15:49:05 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HO
+ME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:49:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes wh
+ere applicable
+
+Spark SQL: số lượt thuê trung bình theo năm và tháng
+SELECT yr, mnth, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY yr,mnth ORDER BY yr,mnth
++---+----+---+-------+
+|yr |mnth|n  |avg_cnt|
++---+----+---+-------+
+|0  |1   |744|101.86 |
+|0  |2   |672|109.84 |
+|0  |3   |744|119.33 |
+|0  |4   |720|128.28 |
+|0  |5   |744|138.41 |
+|0  |6   |720|142.34 |
+|0  |7   |744|140.54 |
+|0  |8   |744|131.65 |
+|0  |9   |720|122.0  |
+|0  |10  |744|111.97 |
+|0  |11  |720|102.04 |
+|0  |12  |744|98.86  |
+|1  |1   |744|145.08 |
+|1  |2   |696|152.31 |
+|1  |3   |744|164.6  |
+|1  |4   |720|176.16 |
+|1  |5   |744|183.28 |
+|1  |6   |720|186.98 |
+|1  |7   |744|185.84 |
+|1  |8   |744|177.19 |
+|1  |9   |720|167.64 |
+|1  |10  |744|153.9  |
+|1  |11  |720|147.9  |
+|1  |12  |744|144.52 |
++---+----+---+-------+
+
+
+Mục 5.2: AVG(cnt) theo giờ, giảm dần
+SELECT hr, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY hr ORDER BY avg_cnt DESC, hr
++---+---+-------+
+|hr |n  |avg_cnt|
++---+---+-------+
+|17 |731|250.81 |
+|18 |731|231.35 |
+|7  |731|230.27 |
+|8  |731|229.42 |
+|10 |731|183.31 |
+|12 |731|182.9  |
+|13 |731|182.89 |
+|14 |731|182.54 |
+|16 |731|181.7  |
+|15 |731|181.08 |
+|11 |731|181.04 |
+|9  |731|163.17 |
+|20 |731|162.52 |
+|19 |731|161.75 |
+|2  |731|75.01  |
+|22 |731|74.29  |
+|0  |731|73.6   |
+|6  |731|73.24  |
+|4  |731|72.4   |
+|21 |731|72.35  |
+|3  |731|72.29  |
+|23 |731|72.27  |
+|5  |731|72.25  |
+|1  |731|71.76  |
++---+---+-------+
+
+
+Mục 5.2: AVG(cnt) theo mức thời tiết, giảm dần
+SELECT weathersit, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY weathersit ORDER BY avg_cnt DESC, weath
+ersit
++----------+-----+-------+
+|weathersit|n    |avg_cnt|
++----------+-----+-------+
+|1         |11431|152.37 |
+|2         |4680 |130.23 |
+|3         |1433 |111.08 |
++----------+-----+-------+
+
+
+Mục 5.2: 5 nhóm giờ x loại ngày cao nhất
+SELECT hr, workingday, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY hr, workingday ORDER BY avg_cnt DESC, hr LIMIT 5
++---+----------+-------+
+|hr |workingday|avg_cnt|
++---+----------+-------+
+|18 |1         |258.98 |
+|17 |1         |258.39 |
+|7  |1         |257.91 |
+|8  |1         |256.83 |
+|12 |0         |234.71 |
++---+----------+-------+
+
+Ví dụ lọc có thể tận dụng partition pruning
+== Physical Plan ==
+* ColumnarToRow (2)
++- Scan parquet  (1)
+
+
+(1) Scan parquet
+Output [18]: [instant#0, dteday#1, season#2, hr#3, holiday#4, weekday#5, workingday#6, weathersit#7, temp#8, atemp#9, hum#10, wi
+ndspeed#11, casual#12, registered#13, cnt#14, event_ts#15, yr#16, mnth#17]
+Batched: true
+Location: InMemoryFileIndex [file:/D:/GiangNT/DataMining/lake/bronze]
+PartitionFilters: [isnotnull(yr#16), isnotnull(mnth#17), (yr#16 = 0), (mnth#17 = 1)]
+ReadSchema: struct<instant:int,dteday:date,season:int,hr:int,holiday:int,weekday:int,workingday:int,weathersit:int,temp:double,a
+temp:double,hum:double,windspeed:double,casual:int,registered:int,cnt:int,event_ts:timestamp>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [18]: [instant#0, dteday#1, season#2, hr#3, holiday#4, weekday#5, workingday#6, weathersit#7, temp#8, atemp#9, hum#10, win
+dspeed#11, casual#12, registered#13, cnt#14, event_ts#15, yr#16, mnth#17]
+
+
+{
+  "filter_yr_mnth": {
+    "rows": 744,
+    "files_read": 2,
+    "bytes_read": 45008
+  },
+  "filter_dteday": {
+    "rows": 744,
+    "files_read": 48,
+    "bytes_read": 1069441
+  }
+}
+SUCCESS: The process with PID 34680 (child process of PID 35884) has been terminated.
+SUCCESS: The process with PID 35884 (child process of PID 39216) has been terminated.
+SUCCESS: The process with PID 39216 (child process of PID 38976) has been terminated.
+PS D:\GiangNT\DataMining>

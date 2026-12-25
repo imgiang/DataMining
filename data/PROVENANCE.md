@@ -22,3 +22,13 @@ File `lake/scale_demo` là dữ liệu bản sao, chỉ để test khả năng x
 | Giấy phép | Dữ liệu mô phỏng của gói Starter; schema tham chiếu UCI Bike Sharing (CC BY 4.0) |
 
 Dữ liệu này không phải quan sát thật; không suy rộng kết quả thành kết luận về hành vi người dùng thật.
+
+## Dữ liệu sinh ra trong Lab 02
+
+| Thư mục (không commit) | Nguồn gốc | Bản chất |
+| --- | --- | --- |
+| `lake/bronze` | `hour.csv`, thêm cột `event_ts`, phân vùng `yr`/`mnth` | Mô phỏng, 17.544 dòng |
+| `lake/scale_demo`, `lake/scale_demo_15x`, `lake/e2` | Nhân bản `hour.csv` bằng `crossJoin` | Bản sao, không phải quan sát mới |
+| `stream/`, `lake/stream_*`, `lake/e1` | 120 dòng đầu của `hour.csv` phát lại thành file JSON | Phát lại, không phải nguồn thời gian thực |
+
+Kiểm tra lại ngày 2026-12-25: `hour.csv` không đổi so với Lab 01 (17.544 dòng, 1.260.317 byte).

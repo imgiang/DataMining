@@ -1,0 +1,64 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_e2_scale.py; Start-Sleep 2
+26/12/25 15:47:42 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:47:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+{
+  "sql": "SELECT hr, COUNT(*) AS n, AVG(cnt) AS avg_cnt, STDDEV(cnt) AS sd_cnt, AVG(temp) AS avg_temp FROM x<scale> GROU
+P BY hr ORDER BY hr",
+  "repeats": 3,
+  "master": "local[2]",
+  "scales": {
+    "1x": {
+      "rows": 17544,
+      "files": 4,
+      "parquet_bytes": 821648,
+      "rows_ok": true,
+      "query_ms_runs": [
+        186.0,
+        163.6,
+        148.5
+      ],
+      "query_ms_median": 163.6,
+      "peak_hr": 17,
+      "peak_avg_cnt": 250.8057,
+      "peak_naive_standard_error": 1.5161
+    },
+    "5x": {
+      "rows": 87720,
+      "files": 4,
+      "parquet_bytes": 2978872,
+      "rows_ok": true,
+      "query_ms_runs": [
+        189.8,
+        142.0,
+        165.5
+      ],
+      "query_ms_median": 165.5,
+      "peak_hr": 17,
+      "peak_avg_cnt": 250.8057,
+      "peak_naive_standard_error": 0.6776
+    },
+    "10x": {
+      "rows": 175440,
+      "files": 4,
+      "parquet_bytes": 5200101,
+      "rows_ok": true,
+      "query_ms_runs": [
+        188.1,
+        166.3,
+        184.2
+      ],
+      "query_ms_median": 184.2,
+      "peak_hr": 17,
+      "peak_avg_cnt": 250.8057,
+      "peak_naive_standard_error": 0.4791
+    }
+  }
+}
+SUCCESS: The process with PID 19800 (child process of PID 39684) has been terminated.
+SUCCESS: The process with PID 39684 (child process of PID 20816) has been terminated.
+SUCCESS: The process with PID 20816 (child process of PID 1960) has been terminated.
+PS D:\GiangNT\DataMining>

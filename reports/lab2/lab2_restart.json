@@ -1,0 +1,31 @@
+{
+  "run_1": {
+    "events_read_this_run": 60,
+    "batch_ids": [
+      0,
+      1
+    ],
+    "rows_in_output": 60,
+    "distinct_event_id": 60
+  },
+  "run_2_same_checkpoint": {
+    "events_read_this_run": 60,
+    "batch_ids": [
+      2,
+      3
+    ],
+    "rows_in_output": 120,
+    "distinct_event_id": 120
+  },
+  "control_new_checkpoint": {
+    "events_read_this_run": 120,
+    "batch_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rows_in_output": 120,
+    "distinct_event_id": 120
+  }
+}

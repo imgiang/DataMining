@@ -1,0 +1,38 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_stream.py; Start-Sleep 2
+26/12/25 15:51:44 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:51:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:51:47 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+Đã phát batch 1/4: batch_00.json
+26/12/25 15:51:49 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 millisecond
+s, but spent 2254 milliseconds
+Đã phát batch 2/4: batch_01.json
+Đã phát batch 3/4: batch_02.json
+Đã phát batch 4/4: batch_03.json
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:51:47.306Z        1     30        2226  batch_00.json
+    1  2026-12-25T08:51:50.000Z        1     30         248  batch_01.json
+    2  2026-12-25T08:51:54.000Z        1     30         187  batch_02.json
+    3  2026-12-25T08:51:56.001Z        1     30         152  batch_03.json
+{"emitted_files": 4, "expected_events": 120, "received_events": 120, "engine": "Spark Structured Streaming file source",
+ "max_files_per_trigger": 1, "backlog": false, "events_per_file": [30, 30, 30, 30]}
+SUCCESS: The process with PID 24060 (child process of PID 19848) has been terminated.
+SUCCESS: The process with PID 19848 (child process of PID 11300) has been terminated.
+SUCCESS: The process with PID 11300 (child process of PID 24388) has been terminated.
+PS D:\GiangNT\DataMining> Get-ChildItem .\stream\inbox | ForEach-Object { "$($_.Name): $((Get-Content $_.FullName).Count
+) event" }
+batch_00.json: 30 event
+batch_01.json: 30 event
+batch_02.json: 30 event
+batch_03.json: 30 event
+PS D:\GiangNT\DataMining> Get-ChildItem .\stream\checkpoint -Name
+commits
+offsets
+sources
+.metadata.crc
+metadata
+PS D:\GiangNT\DataMining>

@@ -1,0 +1,338 @@
+{
+  "by_month": {
+    "sql": "SELECT yr, mnth, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY yr,mnth ORDER BY yr,mnth",
+    "rows": [
+      {
+        "yr": 0,
+        "mnth": 1,
+        "n": 744,
+        "avg_cnt": 101.86
+      },
+      {
+        "yr": 0,
+        "mnth": 2,
+        "n": 672,
+        "avg_cnt": 109.84
+      },
+      {
+        "yr": 0,
+        "mnth": 3,
+        "n": 744,
+        "avg_cnt": 119.33
+      },
+      {
+        "yr": 0,
+        "mnth": 4,
+        "n": 720,
+        "avg_cnt": 128.28
+      },
+      {
+        "yr": 0,
+        "mnth": 5,
+        "n": 744,
+        "avg_cnt": 138.41
+      },
+      {
+        "yr": 0,
+        "mnth": 6,
+        "n": 720,
+        "avg_cnt": 142.34
+      },
+      {
+        "yr": 0,
+        "mnth": 7,
+        "n": 744,
+        "avg_cnt": 140.54
+      },
+      {
+        "yr": 0,
+        "mnth": 8,
+        "n": 744,
+        "avg_cnt": 131.65
+      },
+      {
+        "yr": 0,
+        "mnth": 9,
+        "n": 720,
+        "avg_cnt": 122.0
+      },
+      {
+        "yr": 0,
+        "mnth": 10,
+        "n": 744,
+        "avg_cnt": 111.97
+      },
+      {
+        "yr": 0,
+        "mnth": 11,
+        "n": 720,
+        "avg_cnt": 102.04
+      },
+      {
+        "yr": 0,
+        "mnth": 12,
+        "n": 744,
+        "avg_cnt": 98.86
+      },
+      {
+        "yr": 1,
+        "mnth": 1,
+        "n": 744,
+        "avg_cnt": 145.08
+      },
+      {
+        "yr": 1,
+        "mnth": 2,
+        "n": 696,
+        "avg_cnt": 152.31
+      },
+      {
+        "yr": 1,
+        "mnth": 3,
+        "n": 744,
+        "avg_cnt": 164.6
+      },
+      {
+        "yr": 1,
+        "mnth": 4,
+        "n": 720,
+        "avg_cnt": 176.16
+      },
+      {
+        "yr": 1,
+        "mnth": 5,
+        "n": 744,
+        "avg_cnt": 183.28
+      },
+      {
+        "yr": 1,
+        "mnth": 6,
+        "n": 720,
+        "avg_cnt": 186.98
+      },
+      {
+        "yr": 1,
+        "mnth": 7,
+        "n": 744,
+        "avg_cnt": 185.84
+      },
+      {
+        "yr": 1,
+        "mnth": 8,
+        "n": 744,
+        "avg_cnt": 177.19
+      },
+      {
+        "yr": 1,
+        "mnth": 9,
+        "n": 720,
+        "avg_cnt": 167.64
+      },
+      {
+        "yr": 1,
+        "mnth": 10,
+        "n": 744,
+        "avg_cnt": 153.9
+      },
+      {
+        "yr": 1,
+        "mnth": 11,
+        "n": 720,
+        "avg_cnt": 147.9
+      },
+      {
+        "yr": 1,
+        "mnth": 12,
+        "n": 744,
+        "avg_cnt": 144.52
+      }
+    ]
+  },
+  "by_hr": {
+    "sql": "SELECT hr, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY hr ORDER BY avg_cnt DESC, hr",
+    "rows": [
+      {
+        "hr": 17,
+        "n": 731,
+        "avg_cnt": 250.81
+      },
+      {
+        "hr": 18,
+        "n": 731,
+        "avg_cnt": 231.35
+      },
+      {
+        "hr": 7,
+        "n": 731,
+        "avg_cnt": 230.27
+      },
+      {
+        "hr": 8,
+        "n": 731,
+        "avg_cnt": 229.42
+      },
+      {
+        "hr": 10,
+        "n": 731,
+        "avg_cnt": 183.31
+      },
+      {
+        "hr": 12,
+        "n": 731,
+        "avg_cnt": 182.9
+      },
+      {
+        "hr": 13,
+        "n": 731,
+        "avg_cnt": 182.89
+      },
+      {
+        "hr": 14,
+        "n": 731,
+        "avg_cnt": 182.54
+      },
+      {
+        "hr": 16,
+        "n": 731,
+        "avg_cnt": 181.7
+      },
+      {
+        "hr": 15,
+        "n": 731,
+        "avg_cnt": 181.08
+      },
+      {
+        "hr": 11,
+        "n": 731,
+        "avg_cnt": 181.04
+      },
+      {
+        "hr": 9,
+        "n": 731,
+        "avg_cnt": 163.17
+      },
+      {
+        "hr": 20,
+        "n": 731,
+        "avg_cnt": 162.52
+      },
+      {
+        "hr": 19,
+        "n": 731,
+        "avg_cnt": 161.75
+      },
+      {
+        "hr": 2,
+        "n": 731,
+        "avg_cnt": 75.01
+      },
+      {
+        "hr": 22,
+        "n": 731,
+        "avg_cnt": 74.29
+      },
+      {
+        "hr": 0,
+        "n": 731,
+        "avg_cnt": 73.6
+      },
+      {
+        "hr": 6,
+        "n": 731,
+        "avg_cnt": 73.24
+      },
+      {
+        "hr": 4,
+        "n": 731,
+        "avg_cnt": 72.4
+      },
+      {
+        "hr": 21,
+        "n": 731,
+        "avg_cnt": 72.35
+      },
+      {
+        "hr": 3,
+        "n": 731,
+        "avg_cnt": 72.29
+      },
+      {
+        "hr": 23,
+        "n": 731,
+        "avg_cnt": 72.27
+      },
+      {
+        "hr": 5,
+        "n": 731,
+        "avg_cnt": 72.25
+      },
+      {
+        "hr": 1,
+        "n": 731,
+        "avg_cnt": 71.76
+      }
+    ]
+  },
+  "by_weathersit": {
+    "sql": "SELECT weathersit, COUNT(*) AS n, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY weathersit ORDER BY avg_cnt DESC, weathersit",
+    "rows": [
+      {
+        "weathersit": 1,
+        "n": 11431,
+        "avg_cnt": 152.37
+      },
+      {
+        "weathersit": 2,
+        "n": 4680,
+        "avg_cnt": 130.23
+      },
+      {
+        "weathersit": 3,
+        "n": 1433,
+        "avg_cnt": 111.08
+      }
+    ]
+  },
+  "top_hr_workingday": {
+    "sql": "SELECT hr, workingday, ROUND(AVG(cnt),2) AS avg_cnt FROM bike_bronze GROUP BY hr, workingday ORDER BY avg_cnt DESC, hr LIMIT 5",
+    "rows": [
+      {
+        "hr": 18,
+        "workingday": 1,
+        "avg_cnt": 258.98
+      },
+      {
+        "hr": 17,
+        "workingday": 1,
+        "avg_cnt": 258.39
+      },
+      {
+        "hr": 7,
+        "workingday": 1,
+        "avg_cnt": 257.91
+      },
+      {
+        "hr": 8,
+        "workingday": 1,
+        "avg_cnt": 256.83
+      },
+      {
+        "hr": 12,
+        "workingday": 0,
+        "avg_cnt": 234.71
+      }
+    ]
+  },
+  "partition_pruning": {
+    "filter_yr_mnth": {
+      "rows": 744,
+      "files_read": 2,
+      "bytes_read": 45008
+    },
+    "filter_dteday": {
+      "rows": 744,
+      "files_read": 48,
+      "bytes_read": 1069441
+    }
+  }
+}

@@ -1,0 +1,65 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_stream.py; Start-Sleep 2
+26/12/25 15:49:05 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:49:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:49:06 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/25 15:49:09 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+Đã phát batch 1/4: batch_00.json
+Đã phát batch 2/4: batch_01.json                                    (0 + 1) / 1]
+26/12/25 15:49:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000 millisecond
+s, but spent 3512 milliseconds
+Đã phát batch 3/4: batch_02.json
+Đã phát batch 4/4: batch_03.json
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:49:09.606Z        1     30        3473  batch_00.json
+    1  2026-12-25T08:49:13.118Z        1     30         439  batch_01.json
+    2  2026-12-25T08:49:16.000Z        1     30         375  batch_02.json
+    3  2026-12-25T08:49:18.005Z        1     30         305  batch_03.json
+{"emitted_files": 4, "expected_events": 120, "received_events": 120, "engine": "Spark Structured Streaming file source",
+ "max_files_per_trigger": 1, "backlog": false, "events_per_file": [30, 30, 30, 30]}
+26/12/25 15:49:21 WARN Executor: Issue communicating with driver in heartbeater
+org.apache.spark.SparkException: Exception thrown in awaitResult:
+        at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56)
+        at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310)
+        at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75)
+        at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:101)
+        at org.apache.spark.executor.Executor.reportHeartBeat(Executor.scala:1236)
+        at org.apache.spark.executor.Executor.$anonfun$heartbeater$1(Executor.scala:296)
+        at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+        at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1928)
+        at org.apache.spark.Heartbeater$$anon$1.run(Heartbeater.scala:46)
+        at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+        at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+        at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecuto
+r.java:305)
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+        at java.base/java.lang.Thread.run(Thread.java:840)
+Caused by: org.apache.spark.SparkException: Could not find HeartbeatReceiver.
+        at org.apache.spark.rpc.netty.Dispatcher.postMessage(Dispatcher.scala:178)
+        at org.apache.spark.rpc.netty.Dispatcher.postLocalMessage(Dispatcher.scala:144)
+        at org.apache.spark.rpc.netty.NettyRpcEnv.askAbortable(NettyRpcEnv.scala:242)
+        at org.apache.spark.rpc.netty.NettyRpcEndpointRef.askAbortable(NettyRpcEnv.scala:554)
+        at org.apache.spark.rpc.netty.NettyRpcEndpointRef.ask(NettyRpcEnv.scala:558)
+        at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:100)
+        ... 11 more
+SUCCESS: The process with PID 35912 (child process of PID 14356) has been terminated.
+SUCCESS: The process with PID 14356 (child process of PID 17432) has been terminated.
+SUCCESS: The process with PID 17432 (child process of PID 11988) has been terminated.
+PS D:\GiangNT\DataMining> Get-ChildItem .\stream\inbox | ForEach-Object { "$($_.Name): $((Get-Content $_.FullName).Count
+) event" }
+batch_00.json: 30 event
+batch_01.json: 30 event
+batch_02.json: 30 event
+batch_03.json: 30 event
+PS D:\GiangNT\DataMining> Get-ChildItem .\stream\checkpoint -Name
+commits
+offsets
+sources
+.metadata.crc
+metadata
+PS D:\GiangNT\DataMining>

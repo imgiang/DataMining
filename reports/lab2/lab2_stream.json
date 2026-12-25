@@ -1,0 +1,56 @@
+{
+  "emitted_files": 4,
+  "expected_events": 120,
+  "received_events": 120,
+  "engine": "Spark Structured Streaming file source",
+  "max_files_per_trigger": 1,
+  "backlog": false,
+  "events_per_file": [
+    30,
+    30,
+    30,
+    30
+  ],
+  "micro_batches": [
+    {
+      "batch_id": 0,
+      "trigger_start": "2026-12-25T08:51:47.306Z",
+      "files": [
+        "batch_00.json"
+      ],
+      "input_rows": 30,
+      "trigger_ms": 2226,
+      "finished_epoch": 1798188709.532
+    },
+    {
+      "batch_id": 1,
+      "trigger_start": "2026-12-25T08:51:50.000Z",
+      "files": [
+        "batch_01.json"
+      ],
+      "input_rows": 30,
+      "trigger_ms": 248,
+      "finished_epoch": 1798188710.248
+    },
+    {
+      "batch_id": 2,
+      "trigger_start": "2026-12-25T08:51:54.000Z",
+      "files": [
+        "batch_02.json"
+      ],
+      "input_rows": 30,
+      "trigger_ms": 187,
+      "finished_epoch": 1798188714.187
+    },
+    {
+      "batch_id": 3,
+      "trigger_start": "2026-12-25T08:51:56.001Z",
+      "files": [
+        "batch_03.json"
+      ],
+      "input_rows": 30,
+      "trigger_ms": 152,
+      "finished_epoch": 1798188716.1529999
+    }
+  ]
+}

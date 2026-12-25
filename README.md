@@ -42,7 +42,32 @@ python3.11 -m venv .venv
 .venv/bin/python scripts/lab4_temporal.py
 ```
 
-Đối với Windows, cần cấu hình `JAVA_HOME` là thư mục JDK 17 (không phải `bin`). Khuyến nghị `java -version` và biến `JAVA_HOME` đều trỏ JDK 17; khởi động lại PowerShell sau khi thay đổi biến hệ thống. Nếu Windows phát sinh lỗi Hadoop native/winutils, thử chạy trong WSL2 Ubuntu, KHÔNG lấy winutils.exe từ nguồn không rõ xuất xứ.
+Đối với Windows, cần cấu hình `JAVA_HOME` là thư mục JDK 17 (không phải `bin`). Khuyến nghị `java -version` và biến `JAVA_HOME` đều trỏ JDK 17; khởi động lại PowerShell sau khi thay đổi biến hệ thống. KHÔNG lấy winutils.exe từ nguồn không rõ xuất xứ: khi máy chưa có winutils, `scripts/common.py` tự biên dịch `scripts/java/adm/NoWinutilsFileSystem.java` bằng JDK 17 (một lần, ra `build/nowinutils.jar`) để Spark ghi được Parquet và checkpoint. Trên Linux/WSL2 phần này không chạy. Trên Windows, chạy lần lượt từng script: hai script Spark khởi động cùng một giây có thể treo vì trùng tên file tạm.
+
+## Lab 02 — Batch, Spark SQL và streaming
+Báo cáo, ảnh, log và JSON nằm trong [reports/lab2](reports/lab2/README.md).
+
+```powershell
+.\.venv\Scripts\python.exe scripts\lab2_batch.py                             # CSV -> Bronze, scale_demo 10x
+.\.venv\Scripts\python.exe scripts\lab2_query.py                             # AVG(cnt) theo tháng, hr, weathersit; partition pruning
+.\.venv\Scripts\python.exe scripts\lab2_stream.py                            # 4 file x 30 event, maxFilesPerTrigger=1
+.\.venv\Scripts\python.exe scripts\lab2_batch.py --copies 15                 # mục 5.3
+.\.venv\Scripts\python.exe scripts\lab2_stream.py --max-files 2              # mục 5.1, giữ nhịp phát
+.\.venv\Scripts\python.exe scripts\lab2_stream.py --max-files 2 --backlog    # mục 5.1, có file tồn đọng
+.\.venv\Scripts\python.exe scripts\lab2_restart.py                           # mục 5.4, dừng rồi chạy lại với checkpoint
+.\.venv\Scripts\python.exe scripts\lab2_e1_microbatch.py                     # E1: 4x30 so với 6x20
+.\.venv\Scripts\python.exe scripts\lab2_e2_scale.py                          # E2: 1x, 5x, 10x
+.\.venv\Scripts\python.exe scripts\lab2_charts.py                            # vẽ biểu đồ từ JSON
+```
+
+| Kiểm chứng | Kết quả ngày 2026-12-25 |
+| --- | --- |
+| source_rows = bronze_rows | 17.544 = 17.544, nội dung khớp hai chiều |
+| scale_demo_rows | 175.440 (10x); 263.160 (15x) |
+| Streaming | 4 file x 30 event, nhận 120/120 |
+| AVG(cnt) lớn nhất | hr = 17 (250,81); weathersit = 1 (152,37) |
+
+Hạn chế: dữ liệu mô phỏng, bản sao không phải quan sát mới, `local[2]` trên một máy không đại diện cho cluster, file source không phải Kafka.
 
 ## Dữ liệu và tính minh bạch
 - `scripts/generate_data.py` tạo **dữ liệu nhân tạo** theo schema của UCI Bike Sharing với 17.544 quan sát, không truy cập mạng.

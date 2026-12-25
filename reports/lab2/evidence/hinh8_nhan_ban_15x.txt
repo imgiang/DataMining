@@ -1,0 +1,52 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_batch.py --copies 15; Start-Sleep 2
+26/12/25 15:45:16 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:45:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+root
+ |-- instant: integer (nullable = true)
+ |-- dteday: date (nullable = true)
+ |-- season: integer (nullable = true)
+ |-- yr: integer (nullable = true)
+ |-- mnth: integer (nullable = true)
+ |-- hr: integer (nullable = true)
+ |-- holiday: integer (nullable = true)
+ |-- weekday: integer (nullable = true)
+ |-- workingday: integer (nullable = true)
+ |-- weathersit: integer (nullable = true)
+ |-- temp: double (nullable = true)
+ |-- atemp: double (nullable = true)
+ |-- hum: double (nullable = true)
+ |-- windspeed: double (nullable = true)
+ |-- casual: integer (nullable = true)
+ |-- registered: integer (nullable = true)
+ |-- cnt: integer (nullable = true)
+
+{
+  "source_rows": 17544,
+  "bronze_rows": 17544,
+  "scale_demo_rows": 263160,
+  "scale_copies": 15,
+  "checks": {
+    "source_rows == bronze_rows": true,
+    "scale_demo_rows == 15 x source_rows": true,
+    "schema suy ra == schema cố định": true,
+    "nội dung Bronze == CSV (exceptAll hai chiều)": true
+  },
+  "csv_bytes": 1260317,
+  "bronze_files": 48,
+  "bronze_bytes": 1069441,
+  "scale_demo_files": 4,
+  "scale_demo_bytes": 7707986,
+  "bronze_partitions": [
+    "yr",
+    "mnth"
+  ],
+  "notice": "scale_demo chỉ là bản nhân bản 15x để luyện Spark"
+}
+SUCCESS: The process with PID 38152 (child process of PID 14560) has been terminated.
+SUCCESS: The process with PID 14560 (child process of PID 20132) has been terminated.
+SUCCESS: The process with PID 20132 (child process of PID 23296) has been terminated.
+PS D:\GiangNT\DataMining>

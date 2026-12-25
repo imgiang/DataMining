@@ -1,68 +1,57 @@
-"""LAB 2: mô phỏng luồng file JSON vào Spark Structured Streaming local."""
-import csv
+"""LAB 2: mô phỏng luồng file JSON vào Spark Structured Streaming local.
+
+Mặc định chạy đúng bản mẫu: 4 file x 30 event, maxFilesPerTrigger=1. Mục 5.1 của đề:
+  --max-files 2             đổi maxFilesPerTrigger, giữ nguyên nhịp phát 2,5 giây/file
+  --max-files 2 --backlog   phát sẵn cả 4 file rồi mới khởi động luồng (có tồn đọng)
+"""
+import argparse
 import json
-import shutil
 import time
-from pathlib import Path
-from pyspark.sql.types import StructType, StructField, LongType, IntegerType, DoubleType, StringType
-from pyspark.sql import functions as F
 from common import ROOT, spark_session, ensure_dirs
+from stream_helpers import batch_progress, emit, load_events, print_progress, reset, start_query
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument('--max-files', type=int, default=1, help='maxFilesPerTrigger (mặc định 1)')
+parser.add_argument('--backlog', action='store_true', help='phát hết file trước khi khởi động luồng')
+args = parser.parse_args()
+# Bản mẫu giữ đường dẫn gốc; mỗi biến thể có inbox/checkpoint/output riêng.
+variant = '' if args.max_files == 1 and not args.backlog else f"_max{args.max_files}{'_backlog' if args.backlog else ''}"
 
 ensure_dirs()
-source = ROOT / 'data' / 'raw' / 'hour.csv'
-if not source.exists():
-    raise SystemExit('Chạy scripts/generate_data.py trước')
+base = ROOT / 'stream' / variant.lstrip('_') if variant else ROOT / 'stream'
+inbox, checkpoint = base / 'inbox', base / 'checkpoint'
+outbox = ROOT / 'lake' / f'stream_bronze{variant}'
+reset(inbox, checkpoint, outbox)  # demo tái lập: XÓA trạng thái streaming CŨ
 
-inbox = ROOT / 'stream' / 'inbox'
-outbox = ROOT / 'lake' / 'stream_bronze'
-checkpoint = ROOT / 'stream' / 'checkpoint'
-for path in [inbox,outbox,checkpoint]:
-    if path.exists():
-        shutil.rmtree(path)  # demo tái lập: XÓA trạng thái streaming CŨ
-    path.mkdir(parents=True, exist_ok=True)
+events = load_events(120)
+chunks = [events[i:i+30] for i in range(0, len(events), 30)]
 
-schema = StructType([
-    StructField('event_id',LongType()), StructField('event_time',StringType()),
-    StructField('hr',IntegerType()), StructField('temp',DoubleType()),
-    StructField('hum',DoubleType()), StructField('cnt',IntegerType()),
-    StructField('source',StringType())])
 
-with source.open(newline='',encoding='utf-8') as fp:
-    events = []
-    for row in csv.DictReader(fp):
-        events.append({'event_id': int(row['instant']),
-                       'event_time': f"{row['dteday']} {int(row['hr']):02d}:00:00",
-                       'hr': int(row['hr']), 'temp': float(row['temp']),
-                       'hum': float(row['hum']), 'cnt': int(row['cnt']),
-                       'source': 'local_file_replay'})
-        if len(events) == 120:
-            break
+def produce(pause):
+    for i, chunk in enumerate(chunks):
+        emit(chunk, inbox / f'batch_{i:02d}.json')
+        print(f'Đã phát batch {i+1}/{len(chunks)}: batch_{i:02d}.json')
+        time.sleep(pause)
+
 
 spark = spark_session('ADM-Lab2-Stream')
 query = None
 try:
-    stream = (spark.readStream.schema(schema).option('maxFilesPerTrigger',1)
-              .json(str(inbox))
-              .withColumn('event_ts',F.to_timestamp('event_time','yyyy-MM-dd HH:mm:ss')))
-    query = (stream.writeStream.format('parquet')
-             .option('path',str(outbox))
-             .option('checkpointLocation',str(checkpoint))
-             .trigger(processingTime='2 seconds').start())
-    for batch_id in range(4):
-        target = inbox / f'batch_{batch_id:02d}.json'
-        pending = ROOT / 'stream' / f'pending_{batch_id:02d}.tmp'
-        with pending.open('w',encoding='utf-8') as fp:
-            for e in events[batch_id*30:(batch_id+1)*30]:
-                fp.write(json.dumps(e,ensure_ascii=False)+'\n')
-        pending.replace(target)  # hoàn thành file trước khi luồng nhìn thấy
-        print(f'Đã phát batch {batch_id+1}/4: {target.name}')
-        time.sleep(2.5)
+    if args.backlog:
+        produce(pause=0)
+    query = start_query(spark, inbox, outbox, checkpoint, max_files=args.max_files)
+    if not args.backlog:
+        produce(pause=2.5)
     query.processAllAvailable()
     rows = spark.read.parquet(str(outbox)).count()
-    res = {'emitted_files':4,'expected_events':len(events),'received_events':rows,
-           'engine':'Spark Structured Streaming file source'}
-    (ROOT / 'reports' / 'lab2_stream.json').write_text(json.dumps(res,indent=2,ensure_ascii=False),encoding='utf-8')
-    print(json.dumps(res,indent=2,ensure_ascii=False))
+    progress = batch_progress(query, checkpoint)
+    print_progress(progress)
+    res = {'emitted_files':len(chunks),'expected_events':len(events),'received_events':rows,
+           'engine':'Spark Structured Streaming file source',
+           'max_files_per_trigger': args.max_files, 'backlog': args.backlog,
+           'events_per_file': [len(c) for c in chunks], 'micro_batches': progress}
+    (ROOT / 'reports' / f'lab2_stream{variant}.json').write_text(json.dumps(res,indent=2,ensure_ascii=False),encoding='utf-8')
+    print(json.dumps({k: v for k, v in res.items() if k != 'micro_batches'},ensure_ascii=False))
     if rows != len(events):
         raise AssertionError(f'Dự kiến {len(events)} bản ghi, nhận {rows}')
 finally:

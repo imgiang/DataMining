@@ -1,0 +1,38 @@
+{
+  "emitted_files": 4,
+  "expected_events": 120,
+  "received_events": 120,
+  "engine": "Spark Structured Streaming file source",
+  "max_files_per_trigger": 2,
+  "backlog": true,
+  "events_per_file": [
+    30,
+    30,
+    30,
+    30
+  ],
+  "micro_batches": [
+    {
+      "batch_id": 0,
+      "trigger_start": "2026-12-25T08:49:32.717Z",
+      "files": [
+        "batch_00.json",
+        "batch_01.json"
+      ],
+      "input_rows": 60,
+      "trigger_ms": 2272,
+      "finished_epoch": 1798188574.989
+    },
+    {
+      "batch_id": 1,
+      "trigger_start": "2026-12-25T08:49:35.021Z",
+      "files": [
+        "batch_02.json",
+        "batch_03.json"
+      ],
+      "input_rows": 60,
+      "trigger_ms": 227,
+      "finished_epoch": 1798188575.248
+    }
+  ]
+}

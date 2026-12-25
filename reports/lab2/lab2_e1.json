@@ -1,0 +1,258 @@
+{
+  "rate_events_per_s": 20,
+  "repeats": 3,
+  "max_files_per_trigger": 1,
+  "trigger": "processingTime=0 seconds",
+  "summary": {
+    "4x30": {
+      "files": 4,
+      "events_per_batch": [
+        30
+      ],
+      "emit_interval_s": 1.5,
+      "latency_ms_median": 146.0,
+      "latency_ms_min": 117,
+      "latency_ms_max": 215,
+      "trigger_ms_median": 139.5,
+      "total_processing_ms_median": 586,
+      "stream_start_to_done_s_median": 6.144,
+      "wait_in_file_ms_computed": 725
+    },
+    "6x20": {
+      "files": 6,
+      "events_per_batch": [
+        20
+      ],
+      "emit_interval_s": 1.0,
+      "latency_ms_median": 123.5,
+      "latency_ms_min": 97,
+      "latency_ms_max": 184,
+      "trigger_ms_median": 117.0,
+      "total_processing_ms_median": 766,
+      "stream_start_to_done_s_median": 6.144,
+      "wait_in_file_ms_computed": 475
+    }
+  },
+  "runs": {
+    "4x30": [
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 30,
+            "trigger_ms": 209,
+            "latency_ms": 215
+          },
+          {
+            "batch_id": 1,
+            "events": 30,
+            "trigger_ms": 139,
+            "latency_ms": 153
+          },
+          {
+            "batch_id": 2,
+            "events": 30,
+            "trigger_ms": 159,
+            "latency_ms": 171
+          },
+          {
+            "batch_id": 3,
+            "events": 30,
+            "trigger_ms": 129,
+            "latency_ms": 131
+          }
+        ],
+        "first_emit_to_done_s": 4.642,
+        "stream_start_to_done_s": 6.144
+      },
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 30,
+            "trigger_ms": 140,
+            "latency_ms": 138
+          },
+          {
+            "batch_id": 1,
+            "events": 30,
+            "trigger_ms": 134,
+            "latency_ms": 145
+          },
+          {
+            "batch_id": 2,
+            "events": 30,
+            "trigger_ms": 113,
+            "latency_ms": 118
+          },
+          {
+            "batch_id": 3,
+            "events": 30,
+            "trigger_ms": 107,
+            "latency_ms": 117
+          }
+        ],
+        "first_emit_to_done_s": 4.617,
+        "stream_start_to_done_s": 6.119
+      },
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 30,
+            "trigger_ms": 126,
+            "latency_ms": 135
+          },
+          {
+            "batch_id": 1,
+            "events": 30,
+            "trigger_ms": 158,
+            "latency_ms": 172
+          },
+          {
+            "batch_id": 2,
+            "events": 30,
+            "trigger_ms": 160,
+            "latency_ms": 159
+          },
+          {
+            "batch_id": 3,
+            "events": 30,
+            "trigger_ms": 142,
+            "latency_ms": 147
+          }
+        ],
+        "first_emit_to_done_s": 4.646,
+        "stream_start_to_done_s": 6.148
+      }
+    ],
+    "6x20": [
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 20,
+            "trigger_ms": 172,
+            "latency_ms": 172
+          },
+          {
+            "batch_id": 1,
+            "events": 20,
+            "trigger_ms": 162,
+            "latency_ms": 166
+          },
+          {
+            "batch_id": 2,
+            "events": 20,
+            "trigger_ms": 144,
+            "latency_ms": 158
+          },
+          {
+            "batch_id": 3,
+            "events": 20,
+            "trigger_ms": 129,
+            "latency_ms": 132
+          },
+          {
+            "batch_id": 4,
+            "events": 20,
+            "trigger_ms": 121,
+            "latency_ms": 133
+          },
+          {
+            "batch_id": 5,
+            "events": 20,
+            "trigger_ms": 148,
+            "latency_ms": 155
+          }
+        ],
+        "first_emit_to_done_s": 5.155,
+        "stream_start_to_done_s": 6.156
+      },
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 20,
+            "trigger_ms": 173,
+            "latency_ms": 184
+          },
+          {
+            "batch_id": 1,
+            "events": 20,
+            "trigger_ms": 112,
+            "latency_ms": 110
+          },
+          {
+            "batch_id": 2,
+            "events": 20,
+            "trigger_ms": 108,
+            "latency_ms": 112
+          },
+          {
+            "batch_id": 3,
+            "events": 20,
+            "trigger_ms": 116,
+            "latency_ms": 125
+          },
+          {
+            "batch_id": 4,
+            "events": 20,
+            "trigger_ms": 116,
+            "latency_ms": 119
+          },
+          {
+            "batch_id": 5,
+            "events": 20,
+            "trigger_ms": 141,
+            "latency_ms": 142
+          }
+        ],
+        "first_emit_to_done_s": 5.143,
+        "stream_start_to_done_s": 6.144
+      },
+      {
+        "batches": [
+          {
+            "batch_id": 0,
+            "events": 20,
+            "trigger_ms": 118,
+            "latency_ms": 118
+          },
+          {
+            "batch_id": 1,
+            "events": 20,
+            "trigger_ms": 106,
+            "latency_ms": 111
+          },
+          {
+            "batch_id": 2,
+            "events": 20,
+            "trigger_ms": 109,
+            "latency_ms": 122
+          },
+          {
+            "batch_id": 3,
+            "events": 20,
+            "trigger_ms": 109,
+            "latency_ms": 113
+          },
+          {
+            "batch_id": 4,
+            "events": 20,
+            "trigger_ms": 91,
+            "latency_ms": 100
+          },
+          {
+            "batch_id": 5,
+            "events": 20,
+            "trigger_ms": 86,
+            "latency_ms": 97
+          }
+        ],
+        "first_emit_to_done_s": 5.097,
+        "stream_start_to_done_s": 6.098
+      }
+    ]
+  }
+}

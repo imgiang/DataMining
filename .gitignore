@@ -8,6 +8,9 @@ models/
 stream/
 checkpoints/
 
+# Jar tự biên dịch từ scripts/java khi chạy trên Windows
+build/
+
 # Gói Starter gốc và bản giải nén trùng: không đưa lên repo
 *.zip
 ADM_Local_Spark_Starter/

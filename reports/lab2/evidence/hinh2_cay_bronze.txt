@@ -1,0 +1,36 @@
+PS D:\GiangNT\DataMining> tree .\lake\bronze
+Folder PATH listing
+Volume serial number is 00000097 0EE0:F7E0
+D:\GIANGNT\DATAMINING\LAKE\BRONZE
+├───yr=0
+│   ├───mnth=1
+│   ├───mnth=10
+│   ├───mnth=11
+│   ├───mnth=12
+│   ├───mnth=2
+│   ├───mnth=3
+│   ├───mnth=4
+│   ├───mnth=5
+│   ├───mnth=6
+│   ├───mnth=7
+│   ├───mnth=8
+│   └───mnth=9
+└───yr=1
+    ├───mnth=1
+    ├───mnth=10
+    ├───mnth=11
+    ├───mnth=12
+    ├───mnth=2
+    ├───mnth=3
+    ├───mnth=4
+    ├───mnth=5
+    ├───mnth=6
+    ├───mnth=7
+    ├───mnth=8
+    └───mnth=9
+PS D:\GiangNT\DataMining> Get-ChildItem .\lake\bronze\yr=0\mnth=1 -Name
+.part-00000-85be696a-cdd1-4814-9039-cfefd6e14602.c000.snappy.parquet.crc
+.part-00001-85be696a-cdd1-4814-9039-cfefd6e14602.c000.snappy.parquet.crc
+part-00000-85be696a-cdd1-4814-9039-cfefd6e14602.c000.snappy.parquet
+part-00001-85be696a-cdd1-4814-9039-cfefd6e14602.c000.snappy.parquet
+PS D:\GiangNT\DataMining>

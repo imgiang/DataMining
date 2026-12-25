@@ -1,0 +1,37 @@
+PS D:\GiangNT\DataMining> .\.venv\Scripts\python.exe scripts\lab2_restart.py; Start-Sleep 2
+26/12/25 15:44:40 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: H
+ADOOP_HOME and hadoop.home.dir are unset. -see https://wiki.apache.org/hadoop/WindowsProblems
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/25 15:44:40 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java cl
+asses where applicable
+26/12/25 15:44:43 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+
+== Lần 1: 2 file đầu
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:44:43.251Z        1     30        2067  batch_00.json
+    1  2026-12-25T08:44:45.339Z        1     30         216  batch_01.json
+{"events_read_this_run": 60, "batch_ids": [0, 1], "rows_in_output": 60, "distinct_event_id": 60}
+26/12/25 15:44:46 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+
+== Lần 2: chạy lại, CÙNG checkpoint
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    2  2026-12-25T08:44:46.924Z        1     30         225  batch_02.json
+    3  2026-12-25T08:44:47.151Z        1     30         163  batch_03.json
+{"events_read_this_run": 60, "batch_ids": [2, 3], "rows_in_output": 120, "distinct_event_id": 120}
+26/12/25 15:44:47 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Dataset
+s and will be disabled.
+
+== Đối chứng: checkpoint MỚI, output mới
+batch  bắt đầu trigger (UTC)     số file  event  xử lý (ms)  file
+    0  2026-12-25T08:44:47.730Z        1     30         137  batch_00.json
+    1  2026-12-25T08:44:47.868Z        1     30         148  batch_01.json
+    2  2026-12-25T08:44:48.017Z        1     30         120  batch_02.json
+    3  2026-12-25T08:44:48.139Z        1     30         124  batch_03.json
+{"events_read_this_run": 120, "batch_ids": [0, 1, 2, 3], "rows_in_output": 120, "distinct_event_id": 120}
+SUCCESS: The process with PID 18776 (child process of PID 17820) has been terminated.
+SUCCESS: The process with PID 17820 (child process of PID 39012) has been terminated.
+SUCCESS: The process with PID 39012 (child process of PID 21220) has been terminated.
+PS D:\GiangNT\DataMining>
