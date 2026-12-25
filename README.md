@@ -90,6 +90,15 @@ Hạn chế: dữ liệu mô phỏng, bản sao không phải quan sát mới, `
 ## Sử dụng trong chấm điểm
 Mã nguồn là ví dụ tham chiếu có thể chạy, **không phải đáp án cho điểm tối đa**. Học viên cần giải thích, thực hiện tối thiểu 2 thay đổi được kiểm chứng, kiểm tra đầu ra, phân tích hạn chế và demo được trên máy mình. Xem 4 tài liệu Lab Guide và tài liệu Kế hoạch - Rubric.
 
+## Đóng góp
+| Phần | Người thực hiện |
+| --- | --- |
+| Script gốc, `generate_data.py`, `hour.csv` mô phỏng | Gói Starter của học phần |
+| Chọn nguồn dữ liệu, duyệt hướng làm, rà soát mã và báo cáo | Nguyễn Thùy Giang (B26CHHT030) |
+| Lab 02: các script mới, phần sửa script Starter, chạy lệnh, chụp ảnh, bản nháp báo cáo | AI hỗ trợ (Claude, Anthropic) |
+
+Khai báo chi tiết theo từng file nằm trong báo cáo PDF của mỗi Lab.
+
 ## Tài liệu nguồn
 1. Đề cương PTIT Advanced Data Mining 2026 (user-provided).
 2. Apache Spark 3.5.10: https://spark.apache.org/docs/3.5.10/
